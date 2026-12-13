@@ -1,8 +1,15 @@
-"""M3-A.1：M3-B 数据划分方案（按提示板分组留出），只用统计事实，不训练任何分类器。"""
+"""M3-A.2：M3-B 数据划分方案（按提示板分组留出），只用统计事实，不训练任何分类器。
+
+**M3-A.2 修正**：M3-A.1 的 `folds()` 是"按板名排序后轮流分配"（`fs[j % k]`），
+不是 sklearn 的 GroupKFold，已在 M3-A.2 换成 `sklearn.model_selection.GroupKFold`。
+旧的轮询结果归档在 `debug/m3/m3b_split_plan_roundrobin_superseded.json`，不删除。
+"""
 import json
 import os
 
 import numpy as np
+import sklearn
+from sklearn.model_selection import GroupKFold
 
 import m3_common as C
 import m3_templates as T
@@ -29,14 +36,23 @@ plate_digits = {}
 for p in plates:
     plate_digits[p] = sorted({it["digit"] for it in indep if plate_key(it) == p})
 
-# GroupKFold：按板名排序后轮流分配，检查每个数字在每折的 train/test 覆盖
+# 真正的 GroupKFold：以板 ID 为 groups，同板字符必然同折；不为数字分布手工调折。
+_groups = np.array([plate_key(it) for it in indep])
+_y = np.array([it["digit"] for it in indep])
+_X = np.arange(len(indep))
+
+
 def folds(k):
-    fs = {i: [] for i in range(k)}
-    for j, p in enumerate(plates):
-        fs[j % k].append(p)
+    gkf = GroupKFold(n_splits=k)
+    fs = {}
+    for i, (_, te) in enumerate(gkf.split(_X, _y, _groups)):
+        fs[i] = sorted({plate_key(indep[j]) for j in te})
     return fs
 
-out = {"n_plates": len(plates), "digits": dist, "plate_digits": plate_digits, "folds": {}}
+
+out = {"n_plates": len(plates), "digits": dist, "plate_digits": plate_digits, "folds": {},
+       "generator": "sklearn.model_selection.GroupKFold",
+       "sklearn_version": sklearn.__version__}
 print("=" * 96)
 print("M3-B 数据划分方案（按提示板分组留出）  独立字形 %d  板 %d" % (len(indep), len(plates)))
 print("=" * 96)

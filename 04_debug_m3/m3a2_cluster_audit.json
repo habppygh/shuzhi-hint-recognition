@@ -1,0 +1,1317 @@
+{
+  "stage": "M3-A.2",
+  "thresholds": [
+    0.95,
+    0.98,
+    0.99
+  ],
+  "scheme": "N1_h24_center",
+  "reuse": "单链接复用 m3a1_audit._cluster_iou 原函数（非重新实现）",
+  "definitions": {
+    "single_link": "任意样本对 IoU>=thr 即连通（并查集），允许链式合并",
+    "complete_link": "簇内任意两两 IoU 都必须 >=thr 才合并，不允许链式",
+    "note": "聚类数量≠独立真实样本数量，仅描述同数字内部字形相似度分组"
+  },
+  "per_digit": {
+    "0": {
+      "n": 1,
+      "unique_bitmaps": 1,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "1": {
+      "n": 43,
+      "unique_bitmaps": 17,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 3,
+          "clusters": [
+            {
+              "size": 36,
+              "min_pair_iou": 0.9118,
+              "mean_pair_iou": 0.9684,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_R04_1",
+                "b": "11-035706-099_C10_1",
+                "iou": 0.9118
+              }
+            },
+            {
+              "size": 5,
+              "min_pair_iou": 1.0,
+              "mean_pair_iou": 1.0,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C13_0",
+                "b": "11-035706-099_C13_1",
+                "iou": 1.0
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9909,
+              "mean_pair_iou": 0.9909,
+              "max_pair_iou": 0.9909,
+              "max_diff_pair": {
+                "a": "11-035706-099_R02_0",
+                "b": "11-035706-099_R03_3",
+                "iou": 0.9909
+              }
+            }
+          ],
+          "chained_clusters": 1,
+          "global_min_pair_iou": 0.9118
+        },
+        "0.98": {
+          "n_clusters": 4,
+          "clusters": [
+            {
+              "size": 27,
+              "min_pair_iou": 0.9695,
+              "mean_pair_iou": 0.9882,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C00_0",
+                "b": "11-035706-099_C10_1",
+                "iou": 0.9695
+              }
+            },
+            {
+              "size": 9,
+              "min_pair_iou": 0.9652,
+              "mean_pair_iou": 0.9808,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_R04_1",
+                "b": "11-035706-099_R10_0",
+                "iou": 0.9652
+              }
+            },
+            {
+              "size": 5,
+              "min_pair_iou": 1.0,
+              "mean_pair_iou": 1.0,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C13_0",
+                "b": "11-035706-099_C13_1",
+                "iou": 1.0
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9909,
+              "mean_pair_iou": 0.9909,
+              "max_pair_iou": 0.9909,
+              "max_diff_pair": {
+                "a": "11-035706-099_R02_0",
+                "b": "11-035706-099_R03_3",
+                "iou": 0.9909
+              }
+            }
+          ],
+          "chained_clusters": 2,
+          "global_min_pair_iou": 0.9652
+        },
+        "0.99": {
+          "n_clusters": 9,
+          "clusters": [
+            {
+              "size": 16,
+              "min_pair_iou": 0.9948,
+              "mean_pair_iou": 0.9974,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C07_0",
+                "b": "11-035706-099_C10_1",
+                "iou": 0.9948
+              }
+            },
+            {
+              "size": 11,
+              "min_pair_iou": 0.9848,
+              "mean_pair_iou": 0.9924,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C00_0",
+                "b": "11-035706-099_C05_0",
+                "iou": 0.9848
+              }
+            },
+            {
+              "size": 5,
+              "min_pair_iou": 1.0,
+              "mean_pair_iou": 1.0,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C13_0",
+                "b": "11-035706-099_C13_1",
+                "iou": 1.0
+              }
+            },
+            {
+              "size": 4,
+              "min_pair_iou": 0.9801,
+              "mean_pair_iou": 0.9892,
+              "max_pair_iou": 0.9949,
+              "max_diff_pair": {
+                "a": "11-035706-099_R04_1",
+                "b": "11-035706-099_R08_1",
+                "iou": 0.9801
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9909,
+              "mean_pair_iou": 0.9909,
+              "max_pair_iou": 0.9909,
+              "max_diff_pair": {
+                "a": "11-035706-099_R02_0",
+                "b": "11-035706-099_R03_3",
+                "iou": 0.9909
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 1.0,
+              "mean_pair_iou": 1.0,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_R14_0",
+                "b": "11-035706-099_R14_1",
+                "iou": 1.0
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 2,
+          "global_min_pair_iou": 0.9801
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 4,
+          "min_pair_in_cluster": 0.9652,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 7,
+          "min_pair_in_cluster": 0.9801,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 11,
+          "min_pair_in_cluster": 0.99,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "2": {
+      "n": 16,
+      "unique_bitmaps": 14,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 5,
+          "clusters": [
+            {
+              "size": 8,
+              "min_pair_iou": 0.868,
+              "mean_pair_iou": 0.9456,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C13_2",
+                "b": "11-035706-099_C14_1",
+                "iou": 0.868
+              }
+            },
+            {
+              "size": 5,
+              "min_pair_iou": 0.9252,
+              "mean_pair_iou": 0.9615,
+              "max_pair_iou": 0.9968,
+              "max_diff_pair": {
+                "a": "11-035706-099_R02_1",
+                "b": "11-035706-099_R03_2",
+                "iou": 0.9252
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 2,
+          "global_min_pair_iou": 0.868
+        },
+        "0.98": {
+          "n_clusters": 10,
+          "clusters": [
+            {
+              "size": 3,
+              "min_pair_iou": 0.9839,
+              "mean_pair_iou": 0.9893,
+              "max_pair_iou": 0.9968,
+              "max_diff_pair": {
+                "a": "11-035706-099_R02_1",
+                "b": "11-035706-099_R04_0",
+                "iou": 0.9839
+              }
+            },
+            {
+              "size": 3,
+              "min_pair_iou": 0.9897,
+              "mean_pair_iou": 0.9931,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C04_1",
+                "b": "11-035706-099_C05_1",
+                "iou": 0.9897
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9863,
+              "mean_pair_iou": 0.9863,
+              "max_pair_iou": 0.9863,
+              "max_diff_pair": {
+                "a": "11-035706-099_C01_0",
+                "b": "11-035706-099_C14_1",
+                "iou": 0.9863
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 1.0,
+              "mean_pair_iou": 1.0,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C09_2",
+                "b": "11-035706-099_C10_0",
+                "iou": 1.0
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 0.9839
+        },
+        "0.99": {
+          "n_clusters": 13,
+          "clusters": [
+            {
+              "size": 2,
+              "min_pair_iou": 0.9968,
+              "mean_pair_iou": 0.9968,
+              "max_pair_iou": 0.9968,
+              "max_diff_pair": {
+                "a": "11-035706-099_R03_0",
+                "b": "11-035706-099_R04_0",
+                "iou": 0.9968
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 1.0,
+              "mean_pair_iou": 1.0,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C05_1",
+                "b": "11-035706-099_C05_3",
+                "iou": 1.0
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 1.0,
+              "mean_pair_iou": 1.0,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C09_2",
+                "b": "11-035706-099_C10_0",
+                "iou": 1.0
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 0.9968
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 8,
+          "min_pair_in_cluster": 0.9617,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 10,
+          "min_pair_in_cluster": 0.9839,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 13,
+          "min_pair_in_cluster": 0.9968,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "3": {
+      "n": 15,
+      "unique_bitmaps": 13,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 6,
+          "clusters": [
+            {
+              "size": 5,
+              "min_pair_iou": 0.9886,
+              "mean_pair_iou": 0.9947,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C07_1",
+                "b": "11-035706-099_C09_0",
+                "iou": 0.9886
+              }
+            },
+            {
+              "size": 4,
+              "min_pair_iou": 0.9541,
+              "mean_pair_iou": 0.9672,
+              "max_pair_iou": 0.9932,
+              "max_diff_pair": {
+                "a": "11-035706-099_R01_0",
+                "b": "11-035706-099_R01_2",
+                "iou": 0.9541
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9502,
+              "mean_pair_iou": 0.9502,
+              "max_pair_iou": 0.9502,
+              "max_diff_pair": {
+                "a": "11-035706-099_R12_1",
+                "b": "11-035706-099_R12_2",
+                "iou": 0.9502
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9962,
+              "mean_pair_iou": 0.9962,
+              "max_pair_iou": 0.9962,
+              "max_diff_pair": {
+                "a": "11-035706-099_C03_1",
+                "b": "11-035706-099_C04_3",
+                "iou": 0.9962
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 0.9502
+        },
+        "0.98": {
+          "n_clusters": 8,
+          "clusters": [
+            {
+              "size": 5,
+              "min_pair_iou": 0.9886,
+              "mean_pair_iou": 0.9947,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C07_1",
+                "b": "11-035706-099_C09_0",
+                "iou": 0.9886
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9869,
+              "mean_pair_iou": 0.9869,
+              "max_pair_iou": 0.9869,
+              "max_diff_pair": {
+                "a": "11-035706-099_R01_0",
+                "b": "11-035706-099_R01_1",
+                "iou": 0.9869
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9932,
+              "mean_pair_iou": 0.9932,
+              "max_pair_iou": 0.9932,
+              "max_diff_pair": {
+                "a": "11-035706-099_R01_2",
+                "b": "11-035706-099_R02_2",
+                "iou": 0.9932
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9962,
+              "mean_pair_iou": 0.9962,
+              "max_pair_iou": 0.9962,
+              "max_diff_pair": {
+                "a": "11-035706-099_C03_1",
+                "b": "11-035706-099_C04_3",
+                "iou": 0.9962
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 0.9869
+        },
+        "0.99": {
+          "n_clusters": 9,
+          "clusters": [
+            {
+              "size": 5,
+              "min_pair_iou": 0.9886,
+              "mean_pair_iou": 0.9947,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C07_1",
+                "b": "11-035706-099_C09_0",
+                "iou": 0.9886
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9932,
+              "mean_pair_iou": 0.9932,
+              "max_pair_iou": 0.9932,
+              "max_diff_pair": {
+                "a": "11-035706-099_R01_2",
+                "b": "11-035706-099_R02_2",
+                "iou": 0.9932
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9962,
+              "mean_pair_iou": 0.9962,
+              "max_pair_iou": 0.9962,
+              "max_diff_pair": {
+                "a": "11-035706-099_C03_1",
+                "b": "11-035706-099_C04_3",
+                "iou": 0.9962
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 1,
+          "global_min_pair_iou": 0.9886
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 6,
+          "min_pair_in_cluster": 0.9502,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 8,
+          "min_pair_in_cluster": 0.9869,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 10,
+          "min_pair_in_cluster": 0.9932,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "4": {
+      "n": 12,
+      "unique_bitmaps": 11,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 3,
+          "clusters": [
+            {
+              "size": 8,
+              "min_pair_iou": 0.9495,
+              "mean_pair_iou": 0.98,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_R12_0",
+                "b": "11-035706-099_C03_2",
+                "iou": 0.9495
+              }
+            },
+            {
+              "size": 3,
+              "min_pair_iou": 0.9626,
+              "mean_pair_iou": 0.975,
+              "max_pair_iou": 0.9936,
+              "max_diff_pair": {
+                "a": "11-035706-099_R06_1",
+                "b": "11-035706-099_R07_1",
+                "iou": 0.9626
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 1,
+          "global_min_pair_iou": 0.9495
+        },
+        "0.98": {
+          "n_clusters": 6,
+          "clusters": [
+            {
+              "size": 6,
+              "min_pair_iou": 0.9861,
+              "mean_pair_iou": 0.9944,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C01_2",
+                "b": "11-035706-099_C06_2",
+                "iou": 0.9861
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9936,
+              "mean_pair_iou": 0.9936,
+              "max_pair_iou": 0.9936,
+              "max_diff_pair": {
+                "a": "11-035706-099_R06_0",
+                "b": "11-035706-099_R06_1",
+                "iou": 0.9936
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 0.9861
+        },
+        "0.99": {
+          "n_clusters": 6,
+          "clusters": [
+            {
+              "size": 6,
+              "min_pair_iou": 0.9861,
+              "mean_pair_iou": 0.9944,
+              "max_pair_iou": 1.0,
+              "max_diff_pair": {
+                "a": "11-035706-099_C01_2",
+                "b": "11-035706-099_C06_2",
+                "iou": 0.9861
+              }
+            },
+            {
+              "size": 2,
+              "min_pair_iou": 0.9936,
+              "mean_pair_iou": 0.9936,
+              "max_pair_iou": 0.9936,
+              "max_diff_pair": {
+                "a": "11-035706-099_R06_0",
+                "b": "11-035706-099_R06_1",
+                "iou": 0.9936
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 1,
+          "global_min_pair_iou": 0.9861
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 4,
+          "min_pair_in_cluster": 0.9626,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 6,
+          "min_pair_in_cluster": 0.9861,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 7,
+          "min_pair_in_cluster": 0.993,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "5": {
+      "n": 4,
+      "unique_bitmaps": 4,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 2,
+          "clusters": [
+            {
+              "size": 3,
+              "min_pair_iou": 0.9498,
+              "mean_pair_iou": 0.9663,
+              "max_pair_iou": 0.9829,
+              "max_diff_pair": {
+                "a": "11-035706-099_C05_2",
+                "b": "11-035706-099_C11_0",
+                "iou": 0.9498
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 1,
+          "global_min_pair_iou": 0.9498
+        },
+        "0.98": {
+          "n_clusters": 3,
+          "clusters": [
+            {
+              "size": 2,
+              "min_pair_iou": 0.9829,
+              "mean_pair_iou": 0.9829,
+              "max_pair_iou": 0.9829,
+              "max_diff_pair": {
+                "a": "11-035706-099_C09_1",
+                "b": "11-035706-099_C11_0",
+                "iou": 0.9829
+              }
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 0.9829
+        },
+        "0.99": {
+          "n_clusters": 4,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            },
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 3,
+          "min_pair_in_cluster": 0.9829,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 3,
+          "min_pair_in_cluster": 0.9829,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 4,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "6": {
+      "n": 1,
+      "unique_bitmaps": 1,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "7": {
+      "n": 1,
+      "unique_bitmaps": 1,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "8": {
+      "n": 1,
+      "unique_bitmaps": 1,
+      "single_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "clusters": [
+            {
+              "size": 1,
+              "min_pair_iou": null,
+              "mean_pair_iou": null,
+              "max_pair_iou": null,
+              "max_diff_pair": null
+            }
+          ],
+          "chained_clusters": 0,
+          "global_min_pair_iou": 1.0
+        }
+      },
+      "complete_link": {
+        "0.95": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.98": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        },
+        "0.99": {
+          "n_clusters": 1,
+          "min_pair_in_cluster": 1.0,
+          "invalid_clusters": 0
+        }
+      }
+    },
+    "9": {
+      "n": 0,
+      "note": "no sample"
+    }
+  },
+  "totals": {
+    "n": 94,
+    "unique_bitmaps": 63,
+    "single_link": {
+      "0.95": 23,
+      "0.98": 35,
+      "0.99": 45
+    },
+    "complete_link": {
+      "0.95": 29,
+      "0.98": 38,
+      "0.99": 49
+    }
+  },
+  "m3a1_consistency_diff": {}
+}

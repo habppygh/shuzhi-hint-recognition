@@ -164,3 +164,52 @@ python src/m3a1_audit.py      # 拓扑/重复性/溯源检查
 python src/m3a1_selftest.py   # 闸门负向用例，必须全过
 python src/m3b_split_plan.py  # 划分方案
 ```
+
+---
+
+## 10. M3-A.2 交接（2026-12-13）
+
+M3-B 开工前最后一次小修正，只修分组与聚类口径，**没有开发分类器、没改 N1、没改 M2、没重做模板、没加截图**。
+
+### 10.1 改了哪些文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/m3b_split_plan.py` | `folds()` 由 `fs[j % k]` 轮询改为真 `sklearn GroupKFold(5)`；输出加 `generator` / `sklearn_version` |
+| `src/m3a2_groupkfold.py`（新） | 划分 + 6 条断言 + 折表，产出 `m3a2_groupkfold.json` / `m3a2_tables.md` |
+| `src/m3a2_cluster_audit.py`（新） | 单链接（复用 `m3a1_audit._cluster_iou` 原函数）+ 完全链接 + 三阈值，产出 `m3a2_cluster_audit.json` |
+| `src/m3a2_verify.py`（新） | 19 项自查，全量重算，失败返回非 0 |
+| `debug/m3/m3b_split_plan.json` | 重生成（真 GroupKFold） |
+| `debug/m3/m3b_split_plan_roundrobin_superseded.json`（新） | 旧轮询结果归档，不删 |
+
+未动：`inkmask.py`、`char_bands.py`、`layout.py`、`roi.py`、`m2_*.py`、`m3_common.py`、`m3_audit.py`、
+`m3_split.py`、`m3_templates.py`、`m3a1_audit.py`、`m3a1_selftest.py`、94 份模板与 `index.json`。
+
+### 10.2 三个必须知道的事实（覆盖 9.2 的对应条目）
+
+1. **`GroupKFold` 现在是真的**（sklearn 1.10.0）。旧报告里 `5` 的"4/5 折有效"是轮询结果，**错的**；
+   真实 GroupKFold 下 `5` 只有 **2/5**（`0,0,1,3,0`）。`3` 4/5（fold2 无测试），`1/2/4` 5/5。
+   权威划分只有一份：`debug/m3/m3a2_groupkfold.json`（含 93 条 `sample_to_fold`）。
+2. **变体数要报两个口径**：单链接 23 / 完全链接 29（0.95）。`1` 有 36 样本簇、簇内最小两两 IoU 0.9118；
+   `2` 有 8 样本簇、最小 0.8680。四个数（94 原始 / 63 唯一位图 / 23 单链接 / 29 完全链接）分开写，
+   都**不是**"独立真实样本数量"。
+3. **N1 定案了**：保持基线，不换 N1b，模板库不动，孔洞数不作硬性条件。
+   M3-B 需做三组同划分对照：A（N1 形状）/ B（N1 + native 拓扑）/ C（N1b 形状）。
+
+### 10.3 M3-B 开工前置
+
+- 数据划分：直接用 `m3a2_groupkfold.json` 的 `sample_to_fold`，不要再自己分折。
+- 三层指标不变（TD-29）；`0`/`9` 强制 UNKNOWN，`6/7/8` 只报诊断。
+- `5` 的任何准确率必须标"4 样本 / 2 折"，不得与 `1~4` 并列。
+- 组 A/B/C 不得混用训练集与测试集，不得用一组的调参结果去报另一组的数字。
+
+### 10.4 复跑
+
+```
+python src/m3a2_groupkfold.py     # 划分 + 断言 + 折表
+python src/m3a2_cluster_audit.py  # 双口径聚类
+python src/m3b_split_plan.py      # 真 GroupKFold 重生成划分方案
+python src/m3a2_verify.py         # 19 项自查，必须退出码 0
+```
+
+新依赖：`scikit-learn 1.10.0`（连带 scipy 1.18.1 / joblib 1.6.0 / threadpoolctl 3.8.0）。

@@ -49,3 +49,28 @@
 - 新增脚本：`m3a1_audit.py`、`m3a1_selftest.py`、`m3b_split_plan.py`；修改 `m3_split.py`、`m3_templates.py`。
   未改 `inkmask.py` / `char_bands.py` / `layout.py` / `roi.py`（M2 参数一个没动）。
 - 交付：增量包 22 条目 / 3 张新 png / 225 KB（不含上一版已交付的 297 张 png）。
+
+## v3.2.0-m3a2 — 2026-12-13
+
+M3-B 开工前最后一次小修正。只修分组算法与聚类口径，不开发分类器。
+
+- **分组纠正（真实 bug）**：`m3b_split_plan.py:folds()` 原为 `fs[j % k].append(p)`，即按板名排序后轮流分配，
+  不是 `sklearn.model_selection.GroupKFold`。改为真调用（`groups` = 提示板 ID），版本固定 **1.10.0**。
+  后果修正：`5` 的可用折由"4/5"降为 **2/5**（C05/C09/R13 同进 fold3，训练侧只剩 1 个样本）；
+  `1` 测试分布由 `8,7,12,9,7` 变为 `8,11,12,6,6`；`3` 无测试的折由 fold0 变为 fold2。
+  6 条断言（30 板全覆盖 / 每板单折 / 93 字符各测一次 / 训练测试互斥 / 同板不跨折 / 1~5 训练侧有同类）全部 PASS。
+  旧轮询结果归档为 `m3b_split_plan_roundrobin_superseded.json`，不删。
+- **聚类双口径**：`_cluster_iou()` 是单链接并查集，允许 A-B、B-C 连通就把 A-C 并组。
+  新增完全链接对照，0.95/0.98/0.99 三档并列：
+  单链接 **23 / 35 / 45**，完全链接 **29 / 38 / 49**；差异集中在 `2`(5→8)、`1`(3→4)、`4`(3→4)、`5`(2→3)。
+  实证：`1` 有 36 样本簇、簇内最小两两 IoU **0.9118**（`R04_1` vs `C10_1`）；
+  `2` 有 8 样本簇、最小 **0.8680**（`C13_2` vs `C14_1`）。
+  单链接部分复用原函数，与历史逐数字一致（历史数据未改动）。
+- **N1/N1b 定案**（人工决定）：N1 继续为基线，不替换模板库，保留 native mask，
+  孔洞数不作硬性分类条件；N1b 仅可选对照。M3-B 须在同一划分下做 A（N1 形状）/ B（N1+native 拓扑）/ C（N1b 形状）三组对照。
+- 新增脚本 `m3a2_groupkfold.py`、`m3a2_cluster_audit.py`、`m3a2_verify.py`（19 项自查，失败返回非 0）；
+  产 `m3a2_groupkfold.json`（含 93 条 `sample_to_fold`）、`m3a2_cluster_audit.json`、`m3a2_tables.md`。
+- 文档：四份持久化文档新增 TD-32~34、KI-22、§7.2 双口径表；`M3A1_AUDIT.md` §7.1 与
+  `M3A_CHAR_TEMPLATES.md` 追加更正注（原文保留，不覆盖历史）。
+- 未改：`inkmask.py` / `char_bands.py` / `layout.py` / `roi.py` / `m2_*.py` / `m3_templates.py` / 94 份模板。
+- 交付：增量包 18 条目 / **0 张 png** / 88.9 KB（本轮全部工作在统计与脚本层，没有新图）。
