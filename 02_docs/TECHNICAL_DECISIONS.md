@@ -414,3 +414,24 @@
 - 断言固定 11 项（`src/m3a2_2_variant_split.py`，任一失败退出码非 0）：A 组样本集一致、无 derived、
   一位图一折、各测一次、训练测试互斥、0/9 无正式样本、6/7/8 仅诊断、完全相同副本泄漏 0、
   1~5 有效折训练侧有同类、旧版对照已记录。
+
+## TD-37 M3-B 基线固定为 N1 + 1-NN；Hamming 与欧氏只算一种度量（M3-B.1）
+
+- 基线：N1（`N1_h24_center`，32×32）× 1-NN（k=1，无参数、无随机）。不引入任何学习型模型，不做参数搜索。
+- **度量等价**：二值图上 \(L_2=\sqrt{\mathrm{Hamming}\times N}\)，欧氏距离只是 Hamming 的单调变换。
+  实测两套评估 93/93 个最近邻完全相同。故"三种距离投票/取优"在数学上无意义，禁止这样用。
+- 真正独立的度量只有 **IoU**：它按并集归一，对整体字重/1~2px 位移不敏感。A 组最小间隔 0.106（IoU）vs 0.036（Hamming），
+  即 IoU 的类间裕度更大。**M3-B.2 起默认用 IoU 作为主度量，Hamming 作为对照**，不要再加欧氏。
+- 若后续要"换度量"，须是结构不同的：Chamfer / 距离变换、投影直方图、native 拓扑（孔洞/连通域在 native 掩膜上算）。
+- 距离必须可追溯到具体 `sample_id`：结果 JSON 每条预测都带 `nearest_train_sample_id` 与 `second_nearest_*`。
+
+## TD-38 分类角色必须机器可读；UNKNOWN 不用绝对距离门槛（M3-B.1）
+
+- 角色表固定并在代码与结果 JSON 里落字段：`1~5 = formal`、`6~8 = diagnostic_only`、`0/9 = forced_unknown`。
+  断言检查的是**角色字段与样本集一致**，不是"样本数 ≤1"这种间接推断（补 M3-A.2.2 审核指出的 B7 断言措辞问题）。
+  注意：不往 `m3a2_groupkfold.json` / `m3a2_2_variant_groupkfold.json` 里加字段——那两份是已验收的冻结产物，
+  角色表放在 `m3b1_results.json` 的 `data_audit.role_policy` 与 `per_sample_role`，并用 13 号断言与划分核对。
+- 正式准确率只算 `formal`；`diagnostic_only` 的预测只进 `results.*.diagnostic_only` 列表；`forced_unknown` 无样本可测。
+- **UNKNOWN 拒识拒绝绝对距离**：本轮用"每折训练集 LOO 最近异样本距离的 90 分位"作阈值，结果在无错误数据上
+  覆盖时准确率恒 1.0（无判别力），且把 10~16 个全对样本误拒。下一版改用相对量 \(d_2/d_1\) 或 \((d_2-d_1)/d_2\)，
+  且必须在**有错误**的评估集上校准；阈值来源必须是训练集内部，禁止碰测试标签（断言 11 已固化）。
