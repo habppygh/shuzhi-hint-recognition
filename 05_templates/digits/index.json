@@ -4,6 +4,7 @@
   "canvas": 32,
   "target": 24,
   "source": "S16 only",
+  "backup_of_previous": "digits_20261213-222251",
   "digits": {
     "0": {
       "n": 1,

@@ -9,6 +9,14 @@
   "band_index": 0,
   "clue": 10,
   "split_cut": 10,
+  "split_origin_in_block": {
+    "x": 11,
+    "y": 0
+  },
+  "split_report": "debug/m3/split_10_report.json",
+  "split_report_sha256": "C5F4F633770284A434F2D3AA625C3483DC7D17575402253698973F17975E014C",
+  "split_status": "OK",
+  "split_accepted": true,
   "bbox_in_image": {
     "x": 68,
     "y": 826,

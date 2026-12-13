@@ -120,3 +120,47 @@ python m3_templates.py
   `SAMPLE_INVENTORY.md`（新增 §7 字符级覆盖与模板库）
 - **未改动** `inkmask.py` / `char_bands.py` / `layout.py` / `roi.py`（M2 已验证参数全部原样）
 - 未触碰任何原始截图
+
+## 9. M3-A.1 交接（2026-12-13）
+
+**状态**：M3-A 经外部审核为"有条件通过"，M3-A.1 已完成 8 项修正，**等人工复审后才进 M3-B**。
+
+必读顺序：`reports/M3A1_AUDIT.md` → `TECHNICAL_DECISIONS.md` TD-26~31 → `KNOWN_ISSUES.md` KI-18~21。
+
+### 9.1 修了什么
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/m3_templates.py` | `_split_gate()` 五道闸门；`compare_schemes()` 主/扩展比较分离；`write_library()` 重建前备份；`normalize()` 加可选 `interp/thr`（默认不变）；derived `0` 坐标公式修正 |
+| `src/m3_split.py` | 报告新增 `block.stem` / `block.source_sha256`（算法未动） |
+| `src/m3a1_audit.py`（新） | 拓扑 / 重采样稳定性 / N1b 诊断 / 重复性 / derived 0 溯源 |
+| `src/m3a1_selftest.py`（新） | 闸门 9 个负向用例 + 坐标与备份自检 |
+| `src/m3b_split_plan.py`（新） | 按板分组划分方案（只统计） |
+
+未动：`inkmask.py`、`char_bands.py`、`layout.py`、`roi.py`、`m3_common.py`、`m3_audit.py`。
+
+### 9.2 三个必须在 M3-B 前知道的事实
+
+1. **有效变体只有 23 个**（94 份样本、63 份唯一位图、IoU≥0.95 聚成 23 类）。`1` 的 43 份只有 3 个变体。
+   所以"样本充足"是假象，分组交叉验证能证明的上限就是"23 个变体可分"。
+2. **`5` 只有 4 样本 4 板**，k=5 分组只剩 4 折有效；`3` 有 1 折无测试样本；`6/7/8` 单例 0 折可用。
+   报告必须写"样本数/有效折数"，不能只报百分比。
+3. **N1 会闭掉 `4` 的一个 1~2px 孔洞**（唯一一例）。若 M3-B 用孔洞数当特征，必须换 N1b（最近邻）
+   或不用该特征。N1 仍是当前基线，模板库未改。
+
+### 9.3 M3-B 评估口径（已定稿，见 TD-29）
+
+- 按**提示板**分组，GroupKFold k=5，同板字符必须同折。
+- 三层指标同时输出：已支持类别准确率（1~5/90）、识别覆盖率（95）、端到端有效识别率（95，UNKNOWN 记未识别）。
+- `0`/`9` 强制 UNKNOWN；`6/7/8` 只报诊断；UNKNOWN 不得分配给最相似类。
+- S16 内部交叉验证只能称内部验证；跨关泛化必须 S17/S18 盲测。
+
+### 9.4 复跑
+
+```
+python src/m3_split.py        # 产出带 source_sha256 的报告（m3_templates 依赖）
+python src/m3_templates.py    # 重建模板库（自动备份）+ 归一化比较
+python src/m3a1_audit.py      # 拓扑/重复性/溯源检查
+python src/m3a1_selftest.py   # 闸门负向用例，必须全过
+python src/m3b_split_plan.py  # 划分方案
+```

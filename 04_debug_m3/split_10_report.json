@@ -1,13 +1,15 @@
 {
   "block": {
     "id": "11-035706-099_R08_0",
+    "stem": "MuMu-20261211-035706-099",
     "w": 29,
     "h": 25,
     "expect": [
       1,
       0
     ],
-    "source": "MuMu-20261211-035706-099.png"
+    "source": "MuMu-20261211-035706-099.png",
+    "source_sha256": "DF52A0593736F28A86649B7A21E9E75FDA169FBEA996C837AFA5B9A02F384E00"
   },
   "method_A": {
     "name": "A 投影谷值",

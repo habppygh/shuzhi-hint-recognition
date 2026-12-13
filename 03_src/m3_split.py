@@ -333,10 +333,13 @@ if __name__ == "__main__":
     p1 = fig_profile(mask, [A, B, Cc], final, os.path.join(C.DEBUG_DIR, "split_10_profile.png"))
     p2 = render(gray, mask, [A, B, Cc], final, os.path.join(C.DEBUG_DIR, "split_10_compare.png"))
 
+    _src = C.load(g["stem"])[1]["source"]
     report = {
-        "block": {"id": g["id"], "w": int(mask.shape[1]), "h": int(mask.shape[0]),
+        "block": {"id": g["id"], "stem": g["stem"], "w": int(mask.shape[1]), "h": int(mask.shape[0]),
                   "expect": [g["expect_left"], g["expect_right"]],
-                  "source": os.path.basename(C.load(g["stem"])[1]["source"])},
+                  "source": os.path.basename(_src),
+                  # 下游（m3_templates）入库时会比对这一项，防止误用旧实验报告
+                  "source_sha256": C.sha256(_src)},
         "method_A": {k: v for k, v in A.items()},
         "method_B": B,
         "method_C": {k: v for k, v in Cc.items() if k != "table"},

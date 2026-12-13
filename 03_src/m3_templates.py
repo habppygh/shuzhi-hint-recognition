@@ -16,6 +16,7 @@ import glob
 import json
 import os
 import shutil
+import time
 
 import cv2
 import numpy as np
@@ -47,7 +48,9 @@ def _paste(canvas, img, cx, cy):
     canvas[y0:y0 + h, x0:x0 + w] = img
 
 
-def normalize(mask_bool, scheme, canvas=CANVAS, target=TARGET):
+def normalize(mask_bool, scheme, canvas=CANVAS, target=TARGET,
+              interp=cv2.INTER_LINEAR, thr=128):
+    """interp / thr 默认保持 N1 原行为；M3-A.1 的稳定性实验会传其它值做对照。"""
     m = (mask_bool.astype(np.uint8)) * 255
     ys, xs = np.where(m > 0)
     if len(ys) == 0:
@@ -70,8 +73,9 @@ def normalize(mask_bool, scheme, canvas=CANVAS, target=TARGET):
         raise ValueError(scheme)
 
     if (nw, nh) != (w, h):
-        r = cv2.resize(m, (nw, nh), interpolation=cv2.INTER_LINEAR)
-        r = ((r >= 128).astype(np.uint8)) * 255
+        r = cv2.resize(m, (nw, nh), interpolation=interp)
+        if interp != cv2.INTER_NEAREST:
+            r = ((r >= thr).astype(np.uint8)) * 255
     else:
         r = m
 
@@ -88,6 +92,41 @@ def iou(a, b):
     A, B = a > 0, b > 0
     u = (A | B).sum()
     return float((A & B).sum()) / u if u else 0.0
+
+
+def _split_gate(g, rep):
+    """derived `0` 入库闸门：拆分实验必须四项同时成立，否则禁止入库。
+
+    只判 final_cut 非空是不够的 —— 研究报告可能是旧的、可能是 CONFLICT 状态、
+    也可能来自另一张截图。任一不满足都拒绝，宁可缺 `0` 也不要污染模板库。
+    """
+    reasons = []
+    k = rep.get("final_cut")
+    if k is None:
+        reasons.append("final_cut 为空")
+    if rep.get("status") != "OK":
+        reasons.append("status=%s（要求 OK，实际可能是 CONFLICT/UNKNOWN/OK_NO_CROSSCHECK）"
+                       % rep.get("status"))
+    ver = rep.get("verification") or {}
+    if ver.get("accepted") is not True:
+        reasons.append("verification.accepted 不是 true")
+    blk = rep.get("block") or {}
+    if blk.get("id") != g.get("id"):
+        reasons.append("报告块 id=%s 与当前块 %s 不一致" % (blk.get("id"), g.get("id")))
+    src = C.load(g["stem"])[1]["source"]
+    if blk.get("source") and blk["source"] != os.path.basename(src):
+        reasons.append("报告来源截图=%s 与当前=%s 不一致" % (blk.get("source"), os.path.basename(src)))
+    if blk.get("source_sha256"):
+        if blk["source_sha256"] != C.sha256(src):
+            reasons.append("报告 source_sha256 与当前截图不符（疑似旧实验报告）")
+    else:
+        reasons.append("报告缺少 source_sha256，无法证明来源")
+    if blk.get("w") != g["box"]["w"] or blk.get("h") != g["box"]["h"]:
+        reasons.append("报告块尺寸 %sx%s 与当前块 %sx%s 不一致"
+                       % (blk.get("w"), blk.get("h"), g["box"]["w"], g["box"]["h"]))
+    if k is not None and not (0 < k < g["box"]["w"] - 1):
+        reasons.append("final_cut=%s 越界" % k)
+    return (len(reasons) == 0), reasons
 
 
 def build_samples():
@@ -118,13 +157,19 @@ def build_samples():
                 "ink_px": int(mask.sum()),
             },
         })
-    # 拆分得到的 0
+    # 拆分得到的 0 —— 必须通过闸门
     g, gray, gmask = S.get_block()
-    rep = json.load(open(os.path.join(C.DEBUG_DIR, "split_10_report.json"), encoding="utf-8"))
-    if rep.get("final_cut") is not None:
+    rep_path = os.path.join(C.DEBUG_DIR, "split_10_report.json")
+    rep = json.load(open(rep_path, encoding="utf-8"))
+    ok, reasons = _split_gate(g, rep)
+    if not ok:
+        print("[derived-0] 拒绝入库: " + " / ".join(reasons))
+    else:
         k = rep["final_cut"]
         left, right = S.split_at(gmask, k)
         ys, xs = np.where(right)
+        # 右半在块内的真实起点（不能假设 xs.min()==0）
+        rx, ry = k + 1 + int(xs.min()), int(ys.min())
         right_t = right[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         x_img, y_img, _, _ = C.img_xy(g["stem"], g["kind"], g["plate_index"], g["box"])
         items.append({
@@ -141,7 +186,13 @@ def build_samples():
                 "band_index": g["band"],
                 "clue": 10,
                 "split_cut": k,
-                "bbox_in_image": {"x": x_img + k + 1, "y": y_img,
+                "split_origin_in_block": {"x": rx, "y": ry},
+                "split_report": "debug/m3/split_10_report.json",
+                "split_report_sha256": C.sha256(rep_path),
+                "split_status": rep.get("status"),
+                "split_accepted": bool((rep.get("verification") or {}).get("accepted")),
+                # 绝对坐标必须加上右半在块内的真实偏移，否则裁出来的不是这个字形
+                "bbox_in_image": {"x": x_img + rx, "y": y_img + ry,
                                   "w": int(right_t.shape[1]), "h": int(right_t.shape[0])},
                 "native_w": int(right_t.shape[1]),
                 "native_h": int(right_t.shape[0]),
@@ -152,33 +203,69 @@ def build_samples():
     return items
 
 
+def _within(arr):
+    """类内平均两两距离（1 - IoU）。"""
+    if len(arr) < 2:
+        return None
+    ds = [1 - iou(arr[i], arr[j]) for i in range(len(arr)) for j in range(i + 1, len(arr))]
+    return float(np.mean(ds))
+
+
+def _means(norm, digits):
+    return {d: (np.mean(np.stack([(a > 0).astype(np.float32) for a in norm[d]]), axis=0) > 0.5)
+            for d in digits}
+
+
+def _min_between(means, digits):
+    vals = []
+    for i in range(len(digits)):
+        for j in range(i + 1, len(digits)):
+            vals.append(1 - iou(means[digits[i]], means[digits[j]]))
+    return float(min(vals)) if vals else None
+
+
 def compare_schemes(items):
-    digits = sorted({it["digit"] for it in items})
+    """归一化方案比较。
+
+    M3-A.1 修正：类内与类间**必须使用同一个类别集合**。
+    主比较只用"至少 2 个独立真实样本"的类别（S16 实际是 1~5），
+    单例（6/7/8）与派生样本（0）放进扩展比较单独标注，不混入主比较。
+    分离比只是描述性指标，不等于分类准确率。
+    """
+    prov_count = {}
+    for it in items:
+        if it["meta"]["provenance"] == "S16_independent":
+            prov_count[it["digit"]] = prov_count.get(it["digit"], 0) + 1
+    all_digits = sorted({it["digit"] for it in items})
+    main_digits = [d for d in all_digits if prov_count.get(d, 0) >= 2]
+    ext_digits = [d for d in all_digits if d not in main_digits]
+    ext_note = {}
+    for d in ext_digits:
+        ps = {it["meta"]["provenance"] for it in items if it["digit"] == d}
+        ext_note[d] = "single_independent" if "S16_independent" in ps else "derived_only"
+
     res = {}
     for name in SCHEMES:
         norm = {}
         for it in items:
             norm.setdefault(it["digit"], []).append(normalize(it["mask"], name))
-        within = {}
-        for d in digits:
-            arr = norm[d]
-            if len(arr) >= 2:
-                ds = [1 - iou(arr[i], arr[j]) for i in range(len(arr)) for j in range(i + 1, len(arr))]
-                within[d] = float(np.mean(ds))
-        # 类间：各类平均图的距离
-        means = {}
-        for d in digits:
-            means[d] = (np.mean(np.stack([(a > 0).astype(np.float32) for a in norm[d]]), axis=0) > 0.5)
-        between = None
-        bd = sorted(digits)
-        vals = []
-        for i in range(len(bd)):
-            for j in range(i + 1, len(bd)):
-                vals.append(1 - iou(means[bd[i]], means[bd[j]]))
-        if vals:
-            between = float(min(vals))
-        mean_within = float(np.mean(list(within.values()))) if within else None
-        # 数字 1 的归一化后宽度（看有没有被撑宽）
+
+        # ---- 主比较：同一类别集合 ----
+        within_main = {d: _within(norm[d]) for d in main_digits}
+        within_main = {k: v for k, v in within_main.items() if v is not None}
+        means_main = _means(norm, main_digits)
+        between_main = _min_between(means_main, main_digits)
+        mean_within = float(np.mean(list(within_main.values())))
+
+        # ---- 扩展比较：列出全部类别，但只作描述 ----
+        within_ext = {}
+        for d in all_digits:
+            v = _within(norm[d])
+            if v is not None:
+                within_ext[d] = round(v, 4)
+        means_all = _means(norm, all_digits)
+        between_ext = _min_between(means_all, all_digits)
+
         one_w = None
         if norm.get(1):
             ws = []
@@ -186,7 +273,6 @@ def compare_schemes(items):
                 ys, xs = np.where(a > 0)
                 ws.append(xs.max() - xs.min() + 1 if len(xs) else 0)
             one_w = float(np.mean(ws))
-        # 形状失真：归一化前后的宽高比（log2 差）平均绝对值
         dist = []
         for it in items:
             h0, w0 = it["mask"].shape
@@ -199,11 +285,19 @@ def compare_schemes(items):
             dist.append(abs(np.log2((w1 / float(h1)) / (w0 / float(h0)))))
         res[name] = {
             "desc": SCHEMES[name],
-            "within_by_digit": {str(k): round(v, 4) for k, v in within.items()},
-            "mean_within": None if mean_within is None else round(mean_within, 4),
-            "min_between": None if between is None else round(between, 4),
-            "ratio_between_over_within": (round(between / mean_within, 3)
-                                          if between is not None and mean_within else None),
+            # 主比较（分子分母同类集）
+            "main_digits": main_digits,
+            "main_n_samples": int(sum(prov_count.get(d, 0) for d in main_digits)),
+            "within_by_digit": {str(k): round(v, 4) for k, v in within_main.items()},
+            "mean_within": round(mean_within, 4),
+            "min_between": None if between_main is None else round(between_main, 4),
+            "ratio_between_over_within": (round(between_main / mean_within, 3)
+                                          if between_main is not None and mean_within else None),
+            # 扩展比较（仅供参考，含单例与派生）
+            "ext_within_by_digit": {str(k): v for k, v in within_ext.items()},
+            "ext_min_between": None if between_ext is None else round(between_ext, 4),
+            "ext_digits": ext_digits,
+            "ext_note": {str(k): v for k, v in ext_note.items()},
             "digit1_mean_width_after_norm": None if one_w is None else round(one_w, 2),
             "aspect_distortion": round(float(np.mean(dist)), 4) if dist else None,
         }
@@ -218,6 +312,8 @@ def compare_schemes(items):
     res[best]["chosen"] = True
     res["_selection"] = {
         "rule": "aspect_distortion<=0.15 为硬约束，其余按 between/within 分离比择优",
+        "class_set_rule": "主比较的 within 与 between 使用完全相同的类别集合（>=2 个独立真实样本）",
+        "metric_note": "分离比是描述性指标，不是分类准确率；扩展比较含单例/派生样本，不可与主比较混用",
         "feasible": feasible,
         "excluded": [k for k in res if k in SCHEMES and k not in feasible],
         "chosen": best,
@@ -225,13 +321,31 @@ def compare_schemes(items):
     return res, best
 
 
+def _backup_library(root, keep=3):
+    """重建模板库前先备份上一次的库，避免实验参数改动把可用产物直接覆盖掉。"""
+    if not os.path.isdir(root):
+        return None
+    ts = time.strftime("%Y%m%d-%H%M%S")
+    bdir = os.path.join(os.path.dirname(root), "_backup")
+    os.makedirs(bdir, exist_ok=True)
+    dst = os.path.join(bdir, "digits_%s" % ts)
+    shutil.copytree(root, dst)
+    olds = sorted(glob.glob(os.path.join(bdir, "digits_*")))[:-keep]
+    for o in olds:
+        shutil.rmtree(o, ignore_errors=True)
+    return dst
+
+
 def write_library(items, scheme, out_root=None):
     root = out_root or C.TPL_DIR
+    backup = _backup_library(root)
     if os.path.isdir(root):
         shutil.rmtree(root)
     os.makedirs(root, exist_ok=True)
     index = {"scheme": scheme, "scheme_desc": SCHEMES[scheme], "canvas": CANVAS,
-             "target": TARGET, "source": "S16 only", "digits": {}}
+             "target": TARGET, "source": "S16 only",
+             "backup_of_previous": os.path.basename(backup) if backup else None,
+             "digits": {}}
     for d in range(10):
         ddir = os.path.join(root, str(d))
         os.makedirs(ddir, exist_ok=True)
@@ -339,6 +453,9 @@ if __name__ == "__main__":
 
     print("=" * 84)
     print("归一化方案比较（S16 真实样本，%d 个）" % len(items))
+    print("主比较类别集合: %s（within/between 同集合）  n=%d"
+          % (res[best]["main_digits"], res[best]["main_n_samples"]))
+    print("扩展类别（单列，不混入主比较）: %s" % res[best]["ext_note"])
     print("=" * 84)
     print(f"{'方案':<22}{'类内均值':<11}{'类间最小':<11}{'分离比':<9}{'形状失真':<10}{'1归一化宽'}")
     for n in SCHEMES:
