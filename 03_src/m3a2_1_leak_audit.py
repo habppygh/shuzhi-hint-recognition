@@ -170,25 +170,36 @@ print("\n" + "-" * 100)
 print("字形变体隔离方案可行性")
 print("-" * 100)
 
-# V1：以完全相同位图为组（63 组），再做 GroupKFold
-uniq_groups = sorted(by_sha.keys())
+# V1：以完全相同位图为组，再做 GroupKFold
+# 【M3-A.2.2 修正】V1 的输入范围限定为 S16_independent 的 93 份样本。
+# 旧版直接用 items（94 份，含 derived 0），与"derived 不作为独立真实样本参与分类"
+# 的来源纪律冲突，也让 V1 与 A 组的评估对象不一致。旧数字归档在
+# m3a2_1_leak_v1_all94_superseded.json，完整修正版见 m3a2_2_variant_groupkfold.json。
+indep_ids = [ids[i] for i in indep_idx]
+indep_digits = {ids[i]: digits[i] for i in indep_idx}
+by_sha_indep = {}
+for sid in indep_ids:
+    by_sha_indep.setdefault(sha[sid], []).append(sid)
+uniq_groups = sorted(by_sha_indep.keys())
 gid = {h: k for k, h in enumerate(uniq_groups)}
-gvec = np.array([gid[sha[it["meta"]["sample_id"]]] for it in items])
+gvec = np.array([gid[sha[sid]] for sid in indep_ids])
 gk1 = GroupKFold(n_splits=K)
-v1 = {"n_groups": len(uniq_groups), "max_group": max(len(v) for v in by_sha.values()), "folds": {}}
+v1 = {"scope": "S16_independent only (93)", "n_groups": len(uniq_groups),
+      "max_group": max(len(v) for v in by_sha_indep.values()), "folds": {}}
 v1_train_digits = {}
-for f, (tr, te) in enumerate(gk1.split(np.arange(len(items)), np.array(digits), gvec)):
-    te_ids = [ids[j] for j in te]
+for f, (tr, te) in enumerate(gk1.split(np.arange(len(indep_ids)),
+                                       np.array([indep_digits[s] for s in indep_ids]), gvec)):
+    te_ids = [indep_ids[j] for j in te]
     by_d = {}
     for sid in te_ids:
-        d = digits[ids.index(sid)]
+        d = indep_digits[sid]
         by_d.setdefault(d, {"n_test": 0, "n_leaked": 0})
         by_d[d]["n_test"] += 1
-    tr_sha = {sha[ids[j]] for j in tr}
+    tr_sha = {sha[indep_ids[j]] for j in tr}
     for sid in te_ids:
         if sha[sid] in tr_sha:
-            by_d[digits[ids.index(sid)]]["n_leaked"] += 1
-    v1_train_digits[str(f)] = {digits[j] for j in tr}
+            by_d[indep_digits[sid]]["n_leaked"] += 1
+    v1_train_digits[str(f)] = {indep_digits[indep_ids[j]] for j in tr}
     v1["folds"][str(f)] = {"n_test": len(te_ids),
                            "n_leaked": sum(v["n_leaked"] for v in by_d.values()),
                            "by_digit": {str(k): v for k, v in sorted(by_d.items())}}

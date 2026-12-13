@@ -246,6 +246,7 @@ python src/m3a2_verify.py         # 19 项自查，必须退出码 0
 
 - A/B 双评估（TD-35），分开报，不得合成一个数。
 - A 用 `m3a2_groupkfold.json`；B 用 `m3a2_1_leak.json` 里 `V1_exact_bitmap_groupkfold` 的分组思路（63 组 / k=5）。
+  **（M3-A.2.2 更正：B 组改为 `m3a2_2_variant_groupkfold.json`，93 份 / 62 组，详见 §12）**
 - 其余不变：`0`/`9` UNKNOWN、`6/7/8` 诊断、`5` 标"4 样本 / 2 折"（B 组 3/5）、S17/S18 盲测。
 
 ### 11.4 复跑
@@ -255,3 +256,47 @@ python src/m3a2_cluster_audit.py    # 聚类（含成员）
 python src/m3a2_verify.py           # 28 项，必须退出码 0（含 5 个篡改负测试）
 python src/m3a2_1_leak_audit.py     # 跨板泄漏 + 变体隔离可行性
 ```
+
+## 12. M3-A.2.2 交接（2026-12-14）
+
+审核方发现 V1（字形变体隔离）的数据范围有误：A 组筛了 93 份，V1 却对全部 94 份（含 derived `0`）分组，
+旧 V1 fold4 因此出现 `0:1`。本阶段只修这一处，不重做 M3-A.2.1。
+
+### 12.1 改了哪些文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/m3a2_2_variant_split.py`（新） | V1 重建：仅 93 份 `S16_independent`、位图为组、`GroupKFold(5)`、组数现场重算、11 项断言 |
+| `src/m3a2_1_leak_audit.py` | 只改 V1 段：输入从 `items`(94) 改为 `indep_ids`(93)，其余统计逻辑未动 |
+| `debug/m3/m3a2_2_variant_groupkfold.json`（新） | V1 权威划分：62 组、93 条 `sample_to_fold`、每折样本/板/数字、11 项断言、旧版对照 |
+| `debug/m3/m3a2_1_leak.json` | 重跑后 V1 段更新（62 组）；其余段与归档版逐项一致 |
+| `debug/m3/m3a2_1_leak_v1_all94_superseded.json`（新） | 旧 V1（94 份口径）归档 |
+| `reports/M3A2_2_AUDIT.md`（新） | 本阶段报告 |
+| `reports/M3A2_1_AUDIT.md` | 末尾追加"更正（M3-A.2.2）"说明，正文未改 |
+
+未动：A 组板级划分（`m3a2_groupkfold.json`）、94 份模板、N1、M2、前景参数、聚类 JSON、V3 分量分析。
+
+### 12.2 三个必须知道的事实
+
+1. **组数是 62，不是 63**。derived `0` 的位图整组被排除。所有旧材料里的"63 组"作废。
+2. **V1 折号与 A 组折号毫无对应关系**。组集合变了，GroupKFold 整体重排，新旧 V1 之间也不能按号对比；
+   A/B 各有各的折图，禁止对齐。
+3. **V1 丢掉了板级隔离**：fold2、fold3 的测试样本 100% 有同板选手在训练集（其余折 53%~67%）。
+   V1 只回答"同像素副本不在训练集时能否识别"，不能替代 A 组的主评估（KI-25）。
+
+### 12.3 M3-B 开工前置
+
+- A 用 `m3a2_groupkfold.json`（板级，93 份，`5`=2/5）。
+- B 用 `m3a2_2_variant_groupkfold.json`（位图级，62 组，93 份，泄漏 0，`3`=5/5、`4`=4/5、`5`=3/5）。
+- 分开报，禁止合成一个准确率；也禁止把 B 称作"全新字形"（近似对还有 434 份）。
+- 其余纪律不变：`0`/`9` 强制 UNKNOWN、`6/7/8` 只报诊断、S17/S18 保持盲测、相同位图不算独立变体证据。
+
+### 12.4 复跑
+
+```
+python src/m3a2_2_variant_split.py  # 必须输出"断言 11 项：PASS 11 / FAIL 0"，退出码 0
+python src/m3a2_1_leak_audit.py     # 泄漏 31/93 不变；V1 段现为 93 份口径
+```
+
+`m3a2_2` 依赖 `m3a2_groupkfold.json`（B1 断言）与 `m3a2_1_leak_v1_all94_superseded.json`（B10 对照），
+缺任一份会直接报错退出，不会静默跳过。
