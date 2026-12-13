@@ -18,25 +18,22 @@ import sys
 import cv2
 import numpy as np
 
-from layout import PLATE_BGR, PLATE_TOL, imread_unicode
+from inkmask import INSET, clean_mask
+from layout import imread_unicode
 
 ROOT = r"D:\shuzhi"
 OUT = os.path.join(ROOT, "out", "visualizations")
 
-INSET = 2
-
 
 def ink_mask(roi: np.ndarray) -> np.ndarray:
-    """笔画 = 与底板色相差超过容差的像素。
+    """笔画掩膜（M2 起统一由 inkmask 提供：非底板即笔画 + 去贴边细条）。
 
-    早期用的是"亮黄填充 或 近黑描边"的显式阈值，在 MuMu-20261204-012608-784
-    上暴露出问题：数字笔画内部的抗锯齿过渡像素两个条件都不满足，出现 1px 空洞，
-    把单个 "1" 切成 2+8 两块（实测行 2 个碎块、列 2 个碎块）。
-    改成"非底板即笔画"后，四张样本的碎块数 0~1，且三张空棋盘样本的切字结果完全不变。
-    见 TECHNICAL_DECISIONS TD-16。
+    历史：早期是"亮黄填充 或 近黑描边"双阈值，在 S54 上出现 1px 空洞把单个 "1" 切成两块（TD-16）。
+    改用"非底板即笔画"后仍留一个问题：t=20 会在笔画内部打穿大量针眼（S16 实测 102 个孔洞，
+    而真实字形孔洞只有 16 个），所以在 M2 把阈值下调到 12（平台区中位）并加残渣清理（TD-20）。
     """
-    diff = np.abs(roi.astype(np.int16) - PLATE_BGR).max(axis=2)
-    return (diff > PLATE_TOL).astype(np.uint8)
+    m, _info = clean_mask(roi)
+    return m
 
 
 def runs(profile: np.ndarray) -> list[tuple[int, int]]:

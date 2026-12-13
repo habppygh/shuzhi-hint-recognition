@@ -1,0 +1,59 @@
+数织提示识别 —— M2 阶段交付包（2026-12-13）
+================================================================
+
+本包范围：只包含"数字前景提取与笔画掩膜稳定性验证（M2）"这一轮新增与修改的内容。
+与上一包（数织提示识别_阶段一报告_20261213.zip）**没有任何重复文件**：
+  · 已剔除上一包里的 37 张 png（原图截图、roi_overlay、bands_rows/cols、layout_overlay、montage 分组图、4 张 _probe_* 图）
+  · 已按"文件名 + SHA256"双重校验，同名冲突 0、同内容冲突 0
+  · 本包内 200 张 png 全部为 M2 新生成
+
+目录
+----------------------------------------------------------------
+01_report/          本轮报告
+  M2_FOREGROUND_ANALYSIS.md   M2 完整报告（阈值对比、残渣处理、五图回归、遗留问题）
+  HANDOFF.md                  阶段交接单（定死的参数、复跑命令、环境坑、样本脾气）
+
+02_docs/            四份持久化文档（本轮已同步修正）
+  PROJECT_STATUS.md           当前阶段 = M2 已完成
+  TECHNICAL_DECISIONS.md      新增 TD-20（阈值 12）、TD-21（残渣结构判据）
+  KNOWN_ISSUES.md             KI-03 / KI-06 已按"第16关 / 全项目"分范围修正
+  SAMPLE_INVENTORY.md         新增 §6 评估协议（唯一 ground truth、三层分母）
+
+03_src/             源码（Python + OpenCV 原型）
+  layout.py        棋盘锚定布局（入口）
+  roi.py           板内内容框
+  inkmask.py       【M2 新增核心】板内 ROI、笔画掩膜 t=12、残渣清理、孔洞/颜色统计
+  char_bands.py    投影切字 + advance（已改用 inkmask.clean_mask，接口不变）
+  m2_foreground.py 【M2 新增】调试图生成 + 多阈值指标扫描
+  m2_regression.py 【M2 新增】对 t=20 旧基线的回归比对
+  inspect_ascii.py 单板掩膜 ASCII 图
+  montage.py       30 块板分组放大
+  _ab_ink.py / _probe_gap.py / _probe_1px.py   文档里引用的三个探针
+
+04_debug_m2/        本轮全部调试图，5 张截图 × 一套
+  <stem>/
+    original.png            原图 + 30 块板框选编号
+    roi.png                 橙框=板 bbox，洋红框=参与掩膜的 ROI（内缩 2px）
+    binary_t12/t15/t20/t25/t30.png   各阈值 上=原图 下=二值
+    selected_mask.png       最终方案（t=12 + 清残渣）
+    edge_residue.png        残渣专项（统计条 + 6 倍放大）
+    final_char_bands.png    清理后重新切字
+    metrics.json            该图全量指标
+    plates/R00..R14.png、C00..C14.png   单块板三联图
+  metrics_all.json          五图 × 多阈值汇总
+
+05_baseline_t20/    t=20 旧切字基线（回归对照用，m2_regression.py 依赖它）
+
+关键结论
+----------------------------------------------------------------
+1. 笔画阈值 20 → 12。孔洞数是客观指标：8~15 稳定，18 起骤增（S16 由 16 → 52 → 102）。
+   第16关人工标注推算应有 16 个孔洞，平台区实测正好 16。
+2. 残渣不能靠加大内缩：内缩 3px 会切掉行板数字最右 1px 真笔画（第106列实测是亮黄不是板边）。
+   改用两条结构判据（贴边细长条、贴边碎屑），共删 11 项 / 280px。
+3. 五图全通过；150 块板字块数只变 5 处且全部来自残渣，最大边界偏移 1px，advance 3 处 ±1px。
+4. 第16关字块数与标注推算完全一致：行 37/37、列 57/57。
+
+环境
+----------------------------------------------------------------
+Python 3.13.16 + OpenCV 5.1.0 + NumPy 2.5.5
+注意：cv2.imread 在含中文的 Windows 路径下静默返回 None，必须用 layout.imread_unicode。
