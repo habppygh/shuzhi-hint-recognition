@@ -1,59 +1,34 @@
-数织提示识别 —— M2 阶段交付包（2026-12-13）
+数织提示识别 —— M3-A 交付包（2026-12-13）
 ================================================================
 
-本包范围：只包含"数字前景提取与笔画掩膜稳定性验证（M2）"这一轮新增与修改的内容。
-与上一包（数织提示识别_阶段一报告_20261213.zip）**没有任何重复文件**：
-  · 已剔除上一包里的 37 张 png（原图截图、roi_overlay、bands_rows/cols、layout_overlay、montage 分组图、4 张 _probe_* 图）
-  · 已按"文件名 + SHA256"双重校验，同名冲突 0、同内容冲突 0
-  · 本包内 200 张 png 全部为 M2 新生成
+本包范围：只含"M3-A 字符模板准备与粘连字符二次分割"这一轮的新增内容。
+与上一包（数织提示识别_M2_20261213.zip）无任何重复文件：本包 297 张 png 全部为 M3-A 新生成。
 
-目录
+01_report/      M3A_CHAR_TEMPLATES.md（本轮完整报告）、HANDOFF.md（交接单，已更新到 M3-A）
+02_docs/        四份持久化文档（本轮已同步：TD-22~25、KI-07/15/16/17、§7 字符覆盖）
+03_src/         12 个 py：核心 + M3-A 四个新脚本（m3_common / m3_audit / m3_split / m3_templates）
+04_debug_m3/    本轮全部调试图与 JSON（9 项）
+05_templates/   模板库 templates/digits/0~9（94 份样本 × 4 文件 + index.json）
+
+本轮结论
 ----------------------------------------------------------------
-01_report/          本轮报告
-  M2_FOREGROUND_ANALYSIS.md   M2 完整报告（阈值对比、残渣处理、五图回归、遗留问题）
-  HANDOFF.md                  阶段交接单（定死的参数、复跑命令、环境坑、样本脾气）
+1. S16 覆盖：93 个独立字形 + 1 个粘连块（10）。1:43  2:16  3:15  4:12  5:4  6/7/8 各1
+   0 无独立样本（只在 10 里）、9 零样本。字形高 24~26，宽 11~19。
+2. 10 粘连块（29x25）拆分成功，cut=10：
+   左半 11x24、0 孔、与 43 个真实 1 的 IoU top5 均值 0.988（最佳 1.000）
+   右半 18x25、恰好 1 孔（无模板可比，标 derived_from_glued_block）
+   三方案：A 纯谷值会切在 0 的孔洞上（错），限定"竖向 1 段"后与 C 联合方案一致。
+3. 归一化选 N1（高度 24 等比缩放 + 外接框居中，32x32）。
+   负对照 N4（强拉伸）分离比 2.809 更高，但形状失真 0.791（1 从 11px 撑到 24px），
+   靠硬约束"失真 <= 0.15"排除，避免把宽度当特征。
+4. 模板库 94 份，全部可追溯到 S16 的具体板/字块/绝对坐标；没有一张生成图。
 
-02_docs/            四份持久化文档（本轮已同步修正）
-  PROJECT_STATUS.md           当前阶段 = M2 已完成
-  TECHNICAL_DECISIONS.md      新增 TD-20（阈值 12）、TD-21（残渣结构判据）
-  KNOWN_ISSUES.md             KI-03 / KI-06 已按"第16关 / 全项目"分范围修正
-  SAMPLE_INVENTORY.md         新增 §6 评估协议（唯一 ground truth、三层分母）
-
-03_src/             源码（Python + OpenCV 原型）
-  layout.py        棋盘锚定布局（入口）
-  roi.py           板内内容框
-  inkmask.py       【M2 新增核心】板内 ROI、笔画掩膜 t=12、残渣清理、孔洞/颜色统计
-  char_bands.py    投影切字 + advance（已改用 inkmask.clean_mask，接口不变）
-  m2_foreground.py 【M2 新增】调试图生成 + 多阈值指标扫描
-  m2_regression.py 【M2 新增】对 t=20 旧基线的回归比对
-  inspect_ascii.py 单板掩膜 ASCII 图
-  montage.py       30 块板分组放大
-  _ab_ink.py / _probe_gap.py / _probe_1px.py   文档里引用的三个探针
-
-04_debug_m2/        本轮全部调试图，5 张截图 × 一套
-  <stem>/
-    original.png            原图 + 30 块板框选编号
-    roi.png                 橙框=板 bbox，洋红框=参与掩膜的 ROI（内缩 2px）
-    binary_t12/t15/t20/t25/t30.png   各阈值 上=原图 下=二值
-    selected_mask.png       最终方案（t=12 + 清残渣）
-    edge_residue.png        残渣专项（统计条 + 6 倍放大）
-    final_char_bands.png    清理后重新切字
-    metrics.json            该图全量指标
-    plates/R00..R14.png、C00..C14.png   单块板三联图
-  metrics_all.json          五图 × 多阈值汇总
-
-05_baseline_t20/    t=20 旧切字基线（回归对照用，m2_regression.py 依赖它）
-
-关键结论
+复跑（在项目根执行）
 ----------------------------------------------------------------
-1. 笔画阈值 20 → 12。孔洞数是客观指标：8~15 稳定，18 起骤增（S16 由 16 → 52 → 102）。
-   第16关人工标注推算应有 16 个孔洞，平台区实测正好 16。
-2. 残渣不能靠加大内缩：内缩 3px 会切掉行板数字最右 1px 真笔画（第106列实测是亮黄不是板边）。
-   改用两条结构判据（贴边细长条、贴边碎屑），共删 11 项 / 280px。
-3. 五图全通过；150 块板字块数只变 5 处且全部来自残渣，最大边界偏移 1px，advance 3 处 ±1px。
-4. 第16关字块数与标注推算完全一致：行 37/37、列 57/57。
+  python src/m3_audit.py       # 覆盖审计
+  python src/m3_split.py       # 10 拆分实验（m3_templates 依赖它的结果）
+  python src/m3_templates.py   # 归一化比较 + 重建模板库（会清空 templates/digits）
 
-环境
-----------------------------------------------------------------
-Python 3.13.16 + OpenCV 5.1.0 + NumPy 2.5.5
-注意：cv2.imread 在含中文的 Windows 路径下静默返回 None，必须用 layout.imread_unicode。
+环境：Python 3.13.16 + OpenCV 5.1.0 + NumPy 2.5.5
+坑：cv2.imread 在含中文的 Windows 路径下静默返回 None，必须用 layout.imread_unicode。
+     char_bands.json 的 a0/a1 是原图绝对坐标；cross0/cross1 是坏字段（见 KI-17）。

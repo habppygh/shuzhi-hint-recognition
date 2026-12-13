@@ -1,0 +1,94 @@
+{
+  "schemes": {
+    "N1_h24_center": {
+      "desc": "等比缩放到高 24，保持宽高比，按外接框中心贴到 32x32",
+      "within_by_digit": {
+        "1": 0.0607,
+        "2": 0.1304,
+        "3": 0.1388,
+        "4": 0.0763,
+        "5": 0.0661
+      },
+      "mean_within": 0.0944,
+      "min_between": 0.2085,
+      "ratio_between_over_within": 2.207,
+      "digit1_mean_width_after_norm": 11.16,
+      "aspect_distortion": 0.0329,
+      "chosen": true
+    },
+    "N2_fit24": {
+      "desc": "等比缩放到最长边 24，保持宽高比，居中贴到 32x32",
+      "within_by_digit": {
+        "1": 0.0607,
+        "2": 0.1304,
+        "3": 0.1388,
+        "4": 0.0763,
+        "5": 0.0661
+      },
+      "mean_within": 0.0944,
+      "min_between": 0.2085,
+      "ratio_between_over_within": 2.207,
+      "digit1_mean_width_after_norm": 11.16,
+      "aspect_distortion": 0.0329
+    },
+    "N3_native_centroid": {
+      "desc": "不缩放，按墨迹质心平移到 32x32（保留原始像素）",
+      "within_by_digit": {
+        "1": 0.0684,
+        "2": 0.1641,
+        "3": 0.1557,
+        "4": 0.1371,
+        "5": 0.0925
+      },
+      "mean_within": 0.1235,
+      "min_between": 0.1862,
+      "ratio_between_over_within": 1.507,
+      "digit1_mean_width_after_norm": 11.16,
+      "aspect_distortion": 0.0
+    },
+    "N5_h24_centroid": {
+      "desc": "等比缩放到高 24 + 按墨迹质心对齐（轮廓归一化）",
+      "within_by_digit": {
+        "1": 0.0607,
+        "2": 0.1358,
+        "3": 0.1388,
+        "4": 0.1073,
+        "5": 0.0661
+      },
+      "mean_within": 0.1017,
+      "min_between": 0.1724,
+      "ratio_between_over_within": 1.695,
+      "digit1_mean_width_after_norm": 11.16,
+      "aspect_distortion": 0.0329
+    },
+    "N4_stretch24": {
+      "desc": "强行拉伸到 24x24（负对照，故意破坏宽高比）",
+      "within_by_digit": {
+        "1": 0.0385,
+        "2": 0.0989,
+        "3": 0.1211,
+        "4": 0.0661,
+        "5": 0.075
+      },
+      "mean_within": 0.0799,
+      "min_between": 0.2245,
+      "ratio_between_over_within": 2.809,
+      "digit1_mean_width_after_norm": 24.0,
+      "aspect_distortion": 0.7909
+    },
+    "_selection": {
+      "rule": "aspect_distortion<=0.15 为硬约束，其余按 between/within 分离比择优",
+      "feasible": [
+        "N1_h24_center",
+        "N2_fit24",
+        "N3_native_centroid",
+        "N5_h24_centroid"
+      ],
+      "excluded": [
+        "N4_stretch24"
+      ],
+      "chosen": "N1_h24_center"
+    }
+  },
+  "chosen": "N1_h24_center"
+}

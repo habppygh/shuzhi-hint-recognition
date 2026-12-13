@@ -1,0 +1,461 @@
+{
+  "block": {
+    "id": "11-035706-099_R08_0",
+    "w": 29,
+    "h": 25,
+    "expect": [
+      1,
+      0
+    ],
+    "source": "MuMu-20261211-035706-099.png"
+  },
+  "method_A": {
+    "name": "A 投影谷值",
+    "cut": 10,
+    "confidence": 0.952,
+    "valley_col": 11,
+    "neck": 16.0,
+    "depth": 0.333,
+    "runs_at_valley": 1,
+    "reason": "限定单段列后取谷值：字缝列 x=11，墨水量 16（两侧峰值参考 24），竖向 1 段"
+  },
+  "method_B": {
+    "name": "B 字宽先验",
+    "cut": null,
+    "confidence": 0.25,
+    "candidates": [
+      {
+        "cut": 10,
+        "left_w": 11,
+        "right_w": 18,
+        "left_fit": [
+          1
+        ],
+        "right_fit": [
+          2,
+          4,
+          5
+        ]
+      },
+      {
+        "cut": 11,
+        "left_w": 12,
+        "right_w": 17,
+        "left_fit": [
+          1
+        ],
+        "right_fit": [
+          2,
+          3,
+          4,
+          8
+        ]
+      },
+      {
+        "cut": 16,
+        "left_w": 17,
+        "right_w": 12,
+        "left_fit": [
+          2,
+          3,
+          4,
+          8
+        ],
+        "right_fit": [
+          1
+        ]
+      },
+      {
+        "cut": 17,
+        "left_w": 18,
+        "right_w": 11,
+        "left_fit": [
+          2,
+          4,
+          5
+        ],
+        "right_fit": [
+          1
+        ]
+      }
+    ],
+    "ambiguous_cuts": [
+      10,
+      11,
+      16,
+      17
+    ],
+    "reason": "先验不足以定：x∈[10, 11, 16, 17] 都满足左右宽度合法"
+  },
+  "method_C": {
+    "name": "C 联合",
+    "cut": 10,
+    "confidence": 0.466,
+    "chosen": {
+      "cut": 10,
+      "left_w": 11,
+      "right_w": 18,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 16.0,
+      "depth": 0.333,
+      "width_ok": true,
+      "hole_ok": true
+    },
+    "n_passed": 3,
+    "passed_cuts": [
+      10,
+      11,
+      9
+    ],
+    "reason": "满足字宽+孔洞的切点共 3 个，取谷值最弱者 x=10"
+  },
+  "table_C": [
+    {
+      "cut": 1,
+      "left_w": 2,
+      "right_w": 27,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 8.0,
+      "depth": 0.667,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 2,
+      "left_w": 3,
+      "right_w": 26,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 8.0,
+      "depth": 0.667,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 3,
+      "left_w": 4,
+      "right_w": 25,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 8.0,
+      "depth": 0.667,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 4,
+      "left_w": 5,
+      "right_w": 24,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 5,
+      "left_w": 6,
+      "right_w": 23,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 6,
+      "left_w": 7,
+      "right_w": 22,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 7,
+      "left_w": 8,
+      "right_w": 21,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 8,
+      "left_w": 9,
+      "right_w": 20,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 9,
+      "left_w": 10,
+      "right_w": 19,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": true,
+      "hole_ok": true
+    },
+    {
+      "cut": 10,
+      "left_w": 11,
+      "right_w": 18,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 16.0,
+      "depth": 0.333,
+      "width_ok": true,
+      "hole_ok": true
+    },
+    {
+      "cut": 11,
+      "left_w": 12,
+      "right_w": 17,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 16.0,
+      "depth": 0.333,
+      "width_ok": true,
+      "hole_ok": true
+    },
+    {
+      "cut": 12,
+      "left_w": 13,
+      "right_w": 16,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 19.0,
+      "depth": 0.208,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 13,
+      "left_w": 14,
+      "right_w": 15,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 22.0,
+      "depth": 0.083,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 14,
+      "left_w": 15,
+      "right_w": 14,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 23.0,
+      "depth": 0.042,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 15,
+      "left_w": 16,
+      "right_w": 13,
+      "left_holes": 0,
+      "right_holes": 1,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": true
+    },
+    {
+      "cut": 16,
+      "left_w": 17,
+      "right_w": 12,
+      "left_holes": 0,
+      "right_holes": 0,
+      "neck": 21.0,
+      "depth": 0.125,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 17,
+      "left_w": 18,
+      "right_w": 11,
+      "left_holes": 0,
+      "right_holes": 0,
+      "neck": 14.0,
+      "depth": 0.417,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 18,
+      "left_w": 19,
+      "right_w": 10,
+      "left_holes": 0,
+      "right_holes": 0,
+      "neck": 13.0,
+      "depth": 0.458,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 19,
+      "left_w": 20,
+      "right_w": 9,
+      "left_holes": 0,
+      "right_holes": 0,
+      "neck": 13.0,
+      "depth": 0.458,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 20,
+      "left_w": 21,
+      "right_w": 8,
+      "left_holes": 0,
+      "right_holes": 0,
+      "neck": 13.0,
+      "depth": 0.458,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 21,
+      "left_w": 22,
+      "right_w": 7,
+      "left_holes": 0,
+      "right_holes": 0,
+      "neck": 17.0,
+      "depth": 0.292,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 22,
+      "left_w": 23,
+      "right_w": 6,
+      "left_holes": 1,
+      "right_holes": 0,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 23,
+      "left_w": 24,
+      "right_w": 5,
+      "left_holes": 1,
+      "right_holes": 0,
+      "neck": 24.0,
+      "depth": 0.0,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 24,
+      "left_w": 25,
+      "right_w": 4,
+      "left_holes": 1,
+      "right_holes": 0,
+      "neck": 22.0,
+      "depth": 0.083,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 25,
+      "left_w": 26,
+      "right_w": 3,
+      "left_holes": 1,
+      "right_holes": 0,
+      "neck": 20.0,
+      "depth": 0.167,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 26,
+      "left_w": 27,
+      "right_w": 2,
+      "left_holes": 1,
+      "right_holes": 0,
+      "neck": 17.0,
+      "depth": 0.292,
+      "width_ok": false,
+      "hole_ok": false
+    },
+    {
+      "cut": 27,
+      "left_w": 28,
+      "right_w": 1,
+      "left_holes": 1,
+      "right_holes": 0,
+      "neck": 12.0,
+      "depth": 0.5,
+      "width_ok": false,
+      "hole_ok": false
+    }
+  ],
+  "final_cut": 10,
+  "status": "OK",
+  "methods_consistent": true,
+  "b_covers_final": true,
+  "verification": {
+    "left": {
+      "w": 11,
+      "h": 24,
+      "ink": 200,
+      "holes": 0,
+      "empty": false
+    },
+    "right": {
+      "w": 18,
+      "h": 25,
+      "ink": 350,
+      "holes": 1,
+      "empty": false
+    },
+    "left_iou_top5": [
+      {
+        "iou": 1.0,
+        "sample": "11-035706-099_R08_1"
+      },
+      {
+        "iou": 0.99,
+        "sample": "11-035706-099_R07_3"
+      },
+      {
+        "iou": 0.985,
+        "sample": "11-035706-099_R07_0"
+      },
+      {
+        "iou": 0.985,
+        "sample": "11-035706-099_R05_0"
+      },
+      {
+        "iou": 0.98,
+        "sample": "11-035706-099_R04_1"
+      }
+    ],
+    "left_iou_mean_top5": 0.988,
+    "right_holes": 1,
+    "right_has_template": false,
+    "left_matches_digit1": true,
+    "right_is_single_hole": true,
+    "accepted": true
+  },
+  "note": "0 没有独立样本，右半无法做模板比对；只能靠 1 孔拓扑 + 宽度族证据。右半若要当模板，必须标 derived_from_glued_block。"
+}

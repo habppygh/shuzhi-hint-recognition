@@ -160,3 +160,26 @@
 - 已填格截图（S07/S54）的字形不作为模板来源，其棋盘状态不作为算法输入。
 - **M2 几何交叉验证记录（2026-12-13）**：第16关实测字块数与标注推算完全一致——行 37/37、列 57/57
   （行侧 36 个 clue 中 `11` 切 2 块、`10` 粘连 1 块，故 37）。这是"切字层正确"的几何证据，**不是**识别准确率。
+
+## 7. 字符级覆盖与模板库（M3-A，2026-12-13）
+
+来源仍只有 S16。`10` 展开成两个字形后，字形总数为 95，其中 93 个是独立字块、1 个粘连块（拆出 `0`）。
+
+| 数字 | 独立样本 | 入库模板 | provenance | 状态 |
+| --- | --- | --- | --- | --- |
+| 0 | 0 | 1 | `derived_from_glued_block` | LOW_SAMPLE |
+| 1 | 43 | 43 | `S16_independent` | OK |
+| 2 | 16 | 16 | `S16_independent` | OK |
+| 3 | 15 | 15 | `S16_independent` | OK |
+| 4 | 12 | 12 | `S16_independent` | OK |
+| 5 | 4 | 4 | `S16_independent` | OK |
+| 6 | 1 | 1 | `S16_independent` | LOW_SAMPLE |
+| 7 | 1 | 1 | `S16_independent` | LOW_SAMPLE |
+| 8 | 1 | 1 | `S16_independent` | LOW_SAMPLE |
+| 9 | 0 | 0 | — | NO_REAL_SAMPLE |
+
+- 模板目录：`templates/digits/<d>/`，每样本 `_src/_bin/_norm.png` + `.json`，索引 `templates/digits/index.json`。
+- 归一化：`N1_h24_center`（等比缩放到高 24、外接框居中、32×32 画布），选择依据见 TD-24。
+- `10` 拆分：cut=10，左半 `11×24`（与 43 个真实 `1` 的 IoU 均值 0.988）、右半 `18×25`（1 孔）。
+- **S17/S18 本阶段只登记、未取样**，留给 M3-C 跨关验证；S07/S54 一个像素都不进模板库。
+- 纪律：`derived_from_glued_block` 不得计入"真实样本数"；`NO_REAL_SAMPLE` 的数字，分类器只能输出 UNKNOWN。

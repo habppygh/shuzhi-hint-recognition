@@ -1,4 +1,4 @@
-# 阶段交接单（M2 结束 → M3 之前）
+# 阶段交接单（M3-A 结束 → M3-B 之前）
 
 日期：2026-12-13
 交接对象：下一个接手本项目的会话 / 未来的自己
@@ -7,8 +7,8 @@
 
 ## 1. 一句话现状
 
-ROI 定位、棋盘锚定布局、字符块切分、笔画前景提取四层全部完成，5 张真实截图全通过。
-**数字"抠出来"这件事已经稳了；"认出来"还没开始。**
+ROI 定位、棋盘锚定布局、字符块切分、笔画前景提取、**字符实例与模板库**五层完成，5 张真实截图全通过。
+**字已经"抠干净、切整齐、编好号、存成模板"了；"认出来"还没开始。**
 
 ## 2. 现在能做什么 / 不能做什么
 
@@ -18,10 +18,13 @@ ROI 定位、棋盘锚定布局、字符块切分、笔画前景提取四层全�
 | 板内内容框测量 | 可用 | `python src/roi.py <图片路径> ...` |
 | 从底板里抠出数字笔画（含清残渣） | 可用 | `python src/char_bands.py <stem>` |
 | 切出字符块 + 测 advance | 可用 | 同上，看 `char_bands.json` |
-| 把字块认成 0~9 | **没做**（M3） | — |
-| 把 `10` 粘连块拆开 | **没做**（M3） | — |
-| 判断"双位数 / 两条独立提示" | 判据已量化，代码没写（M3） | TD-10 |
-| 数织规则校验 | **没做**（M3） | — |
+| 把字块映射成"字符实例"（含标注） | 可用 | `m3_common.instances()` |
+| 字符真实宽高测量 | 可用 | `m3_common.char_boxes()`（不要用 `cross0/cross1`，见 KI-17） |
+| `10` 粘连块拆分 | 可用（三证交叉） | `python src/m3_split.py` |
+| 真实字符模板库 | 可用（94 份） | `templates/digits/` + `python src/m3_templates.py` |
+| 把字块认成 0~9 | **没做**（M3-B） | — |
+| 判断"双位数 / 两条独立提示" | 判据已量化，代码没写（M4） | TD-10 |
+| 数织规则校验 | **没做**（M4） | — |
 | AutoJs6 移植 | **没做**（最后阶段） | — |
 
 ## 3. 定死的参数（改之前先读对应 TD）
@@ -36,6 +39,9 @@ ROI 定位、棋盘锚定布局、字符块切分、笔画前景提取四层全�
 | 碎屑判据 | 贴 ROI 外圈 且 面积 <40px | `inkmask.DEBRIS_MAX_AREA` | TD-21 |
 | 双位数判据 | advance ≤16 | `TD-10` | 13 vs 21~25 |
 | 四条相对偏移 | 2 / 3 / 5 / 5，容差 ±4 | `layout.OFF_*` / `TOL_POS` | TD-12 |
+| 字符归一化 | 高度 24 + 外接框居中，画布 32×32 | `m3_templates.normalize` | TD-24 |
+| 形状失真上限 | ≤ 0.15（log2） | `m3_templates.compare_schemes` | TD-24 |
+| `10` 拆分切点 | cut=10（左 11px / 右 18px） | `m3_split` 结果 | TD-23 |
 
 ## 4. 复跑命令（都在 `D:\shuzhi\src` 下执行）
 
@@ -57,7 +63,18 @@ python m2_foreground.py metrics --ts 8,10,12,15,18,20,25,30
 
 # 对 t=20 旧基线做回归比对
 python m2_regression.py
+
+# M3-A：字符覆盖审计（生成 coverage.json + 两张图）
+python m3_audit.py
+
+# M3-A：10 粘连块三方案拆分实验
+python m3_split.py
+
+# M3-A：归一化比较 + 重建模板库（会先清空 templates/digits）
+python m3_templates.py
 ```
+
+依赖顺序：`m3_templates.py` 需要先跑过 `m3_split.py`（读 `debug/m3/split_10_report.json` 拿切点）。
 
 ## 5. 环境坑（踩过的，别再踩）
 
@@ -79,23 +96,27 @@ python m2_regression.py
 **S07 / S54 的数字比前三关暗一个档**，这是早期双阈值失效的根本原因，也是阈值必须压到 12 的物理依据。
 它们的字形**不得进模板库**（已填格截图），棋盘填格状态**不得进算法**（TD-18）。
 
-## 7. M3 开工前需要准备的东西
+## 7. M3-B 开工前需要准备的东西
 
-1. **`10` 的二次拆分方案**（TD-11）：第16关 R09 的 `1` 与 `0` 在 `x≈68` 相连成 29px 一块。
-   需要决定是"按最小笔画列切"还是"按已知字宽组合求解"，并允许失败时输出"不确定"。
-2. **模板来源纪律**：S16/17/18 的字形可用；S07/S54 不可用。`9` 目前只有 S07 里有。
+1. **分类器必须允许 UNKNOWN**：`9` 零样本、`0` 只有 1 份 derived、`6/7/8` 各 1 份。
+   不许"取最像的类"硬顶，`0` 与 `9` 要走 UNKNOWN。
+2. **模板来源纪律**：只用 `templates/digits/` 里 `S16_independent` 的 93 份；
+   `0` 那一份标 `derived_from_glued_block`，单独对待；S07/S54 永不入库。
 3. **评估口径**：唯一 ground truth 是 `SAMPLE_INVENTORY.md` §3（第16关 30 组）。三层分开报（字符/clue/组）。
-4. **仍缺的样本**：`12/13/14` 双位数、单行/单列 6 条以上提示的关卡、数字颜色更暗的关卡。
+4. **跨关验证顺序**：先用 S16 建模板并在 S16 上自测（必然会好，只作冒烟测试），
+   再用 S17/S18 验证泛化；**不允许拿 S17/S18 调参后宣称准确率**。
+5. **仍缺的样本**：`9`（最高优先）、`0`/`6`/`7`/`8` 的更多样本、数字更暗的关卡、提示条数 6~8 的关卡。
 
-## 8. 本轮改动清单
+## 8. M3-A 改动清单
 
-- 新增 `src/inkmask.py`、`src/m2_foreground.py`、`src/m2_regression.py`
-- 修改 `src/char_bands.py`（改用 `inkmask.clean_mask`，接口不变）
-- 新增 `debug/m2/<stem>/`（5 套 × 10 文件 + 30 张单品图）、`debug/m2/metrics_all.json`
-- 新增 `out/baseline_t20/<stem>.json`（t=20 旧切字基线，回归对照）
-- 新增 `reports/M2_FOREGROUND_ANALYSIS.md`、`reports/HANDOFF.md`
-- 归位 `reports/REPORT_阶段一_20261213.md`（原在项目根）
-- 更新 `PROJECT_STATUS.md`、`TECHNICAL_DECISIONS.md`（TD-12 更名、TD-16 标注作废、新增 TD-20/21、TD-05 去重）、
-  `KNOWN_ISSUES.md`（KI-01/02/03/06 重写、KI-10 重复编号改为 KI-14 并关闭、新增 KI-15）、
-  `SAMPLE_INVENTORY.md`（合并重复 §2、补覆盖矩阵、新增 §6 评估协议）
+- 新增 `src/m3_common.py`（标注表、字符实例枚举、bbox 实测）、`src/m3_audit.py`、`src/m3_split.py`、`src/m3_templates.py`
+- 新增 `templates/digits/0~9/`（94 份样本 × 4 文件 + `index.json`，0.15 MB）
+- 新增 `debug/m3/`：`coverage.json`、`coverage_counts.png`、`coverage_grid.png`、
+  `split_10_report.json`、`split_10_profile.png`、`split_10_compare.png`、
+  `norm_compare.json`、`norm_compare.png`、`templates_orig_vs_norm.png`
+- 新增 `reports/M3A_CHAR_TEMPLATES.md`
+- 更新 `PROJECT_STATUS.md`、`TECHNICAL_DECISIONS.md`（新增 TD-22~25）、
+  `KNOWN_ISSUES.md`（KI-07 更新、KI-15 补 36 个贴边样本、新增 KI-16/KI-17）、
+  `SAMPLE_INVENTORY.md`（新增 §7 字符级覆盖与模板库）
+- **未改动** `inkmask.py` / `char_bands.py` / `layout.py` / `roi.py`（M2 已验证参数全部原样）
 - 未触碰任何原始截图
