@@ -47,12 +47,14 @@ def cluster_complete(sim, thr):
 def cluster_stats(members, sim, ids):
     pairs = [(sim[a][b], a, b) for i, a in enumerate(members) for b in members[i + 1:]]
     if not pairs:
-        return {"size": 1, "min_pair_iou": None, "mean_pair_iou": None,
+        return {"size": 1, "members": [ids[members[0]]],
+                "min_pair_iou": None, "mean_pair_iou": None,
                 "max_pair_iou": None, "max_diff_pair": None}
     vals = [p[0] for p in pairs]
     lo = min(pairs, key=lambda p: p[0])
     return {
         "size": len(members),
+        "members": [ids[i] for i in members],
         "min_pair_iou": round(float(min(vals)), 4),
         "mean_pair_iou": round(float(sum(vals) / len(vals)), 4),
         "max_pair_iou": round(float(max(vals)), 4),
@@ -103,6 +105,7 @@ for d in range(10):
         bad = [e for e in cl_stats if e["min_pair_iou"] is not None and e["min_pair_iou"] < thr]
         entry["complete_link"][str(thr)] = {
             "n_clusters": len(cl),
+            "clusters": sorted(cl_stats, key=lambda e: (-e["size"], e["min_pair_iou"] if e["min_pair_iou"] else 9)),
             "min_pair_in_cluster": round(min((e["min_pair_iou"] for e in cl_stats
                                               if e["min_pair_iou"] is not None), default=1.0), 4),
             "invalid_clusters": len(bad),

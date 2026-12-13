@@ -213,3 +213,45 @@ python src/m3a2_verify.py         # 19 项自查，必须退出码 0
 ```
 
 新依赖：`scikit-learn 1.10.0`（连带 scipy 1.18.1 / joblib 1.6.0 / threadpoolctl 3.8.0）。
+
+---
+
+## 11. M3-A.2.1 交接（2026-12-14）
+
+审核判定 M3-A.2 主体通过，两项要补：验收脚本不够独立、跨板重复字形泄漏未审计。本阶段只补这两项。
+
+### 11.1 改了哪些文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/m3a2_verify.py` | 重写：聚类自 94 份模板独立重算（numpy IoU + BFS 单链接 + 矩阵完全链接），逐簇比成员与 min/mean/max；新增 **5 个篡改负测试**；28 项自查 |
+| `src/m3a2_cluster_audit.py` | 仅给每个簇补 `members`（成员 id），簇数与统计数值一字未变 |
+| `src/m3a2_1_leak_audit.py`（新） | 跨板重复泄漏 + 字形变体隔离可行性 |
+| `debug/m3/m3a2_1_leak.json`（新） | 泄漏审计全量 |
+| `debug/m3/m3a2_cluster_audit.json` | 补 `members`（其余不变） |
+
+未动：`m3a2_groupkfold.py`、`m3b_split_plan.py`、`m3a1_*`、`m3_*.py`、`layout/roi/inkmask/char_bands/m2_*`、
+94 份模板、五折主分组。
+
+### 11.2 三个必须知道的事实
+
+1. **验收脚本现在能抓篡改**：5 种破坏（改簇数 / 挪成员 / 改 min / 改完全链接簇数 / 改 mean）全部检出。
+   改之前只读 JSON 数字做自洽检查，前三种会漏过。
+2. **33% 的测试样本带同像素副本**：31/93（`1` 29/43、`2` 2/16）。板级准确率对 `1` 系统性偏乐观，
+   不能当识别能力证据。
+3. **B 组方案已定**：按完全相同位图分 63 组做 GroupKFold，泄漏按构造 0，`5` 反而有 3/5 可用；
+   但它只隔离逐像素相同，434 对近似字形仍会出现在训练侧，报告必须写明（KI-24）。
+
+### 11.3 M3-B 开工前置
+
+- A/B 双评估（TD-35），分开报，不得合成一个数。
+- A 用 `m3a2_groupkfold.json`；B 用 `m3a2_1_leak.json` 里 `V1_exact_bitmap_groupkfold` 的分组思路（63 组 / k=5）。
+- 其余不变：`0`/`9` UNKNOWN、`6/7/8` 诊断、`5` 标"4 样本 / 2 折"（B 组 3/5）、S17/S18 盲测。
+
+### 11.4 复跑
+
+```
+python src/m3a2_cluster_audit.py    # 聚类（含成员）
+python src/m3a2_verify.py           # 28 项，必须退出码 0（含 5 个篡改负测试）
+python src/m3a2_1_leak_audit.py     # 跨板泄漏 + 变体隔离可行性
+```
